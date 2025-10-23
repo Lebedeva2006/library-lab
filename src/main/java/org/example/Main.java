@@ -48,7 +48,7 @@ public class Main {
                 .year("2025")
                 .build());
         Integer choice = 1;
-        while(choice != 7){
+        while(choice != 8){
             choice = EnterInstructions(scanner);
             switch(choice){
                 case 1:
@@ -82,6 +82,12 @@ public class Main {
                     System.out.println("You can either write the name of the file which is located in data directory like books.json or the full path to your JSON file:");
                     String filePath = scanner.nextLine();
                     listOfBooks = loadFromJsonFile(filePath, listOfBooks);
+                    break;
+                case 7:
+                    Book bookToEdit = selectBookToEdit(scanner, listOfBooks);
+                    if (bookToEdit != null) {
+                        editBook(scanner, bookToEdit);
+                    }
                     break;
             }
         }
@@ -140,17 +146,18 @@ public class Main {
                 "4. Find a book by its arguments\n" +
                 "5. Save a list of books to the file\n" +
                 "6. Upload a list of books from the file\n" +
-                "7. Exit library");
+                "7. Edit a book\n" +
+                "8. Exit library");
 
         Integer choice = null;
         while (choice == null) {
-            System.out.print("Enter a number from 1 to 7: ");
+            System.out.print("Enter a number from 1 to 8: ");
 
             if (scanner.hasNextInt()) {
                 choice = scanner.nextInt();
 
-                if (choice < 1 || choice > 7) {
-                    System.out.println("You should enter a number from 1 to 7!");
+                if (choice < 1 || choice > 8) {
+                    System.out.println("You should enter a number from 1 to 8!");
                     choice = null;
                 }
             } else {
@@ -347,7 +354,68 @@ public class Main {
                 Objects.equals(book1.getYear(), book2.getYear());
     }
 
+    public static Book selectBookToEdit(Scanner scanner, ArrayList<Book> books) {
+        if (books.isEmpty()) {
+            System.out.println("No books in library to edit");
+            return null;
+        }
+        System.out.println("\n Select a book to edit:");
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            System.out.printf("%d. %s by %s (%s)%n",
+                    i + 1, book.getTitle(), book.getAuthor(), book.getYear());
+        }
 
+        System.out.print("Enter book number (or 0 to cancel): ");
 
+        try {
+            int choice = scanner.nextInt();
+            scanner.nextLine();
+
+            if (choice == 0) {
+                System.out.println("Edit cancelled");
+                return null;
+            }
+
+            if (choice < 1 || choice > books.size()) {
+                System.out.println("Invalid book number");
+                return null;
+            }
+
+            return books.get(choice - 1);
+
+        } catch (Exception e) {
+            System.out.println("❌ Please enter a valid number");
+            scanner.nextLine();
+            return null;
+        }
+    }
+
+    public static void editBook(Scanner scanner, Book book) {
+        if (book == null) return;
+        System.out.println("\nEditing book: " + book.getTitle());
+        System.out.println("Leave field empty to keep the current value");
+        System.out.print("Title [" + book.getTitle() + "]: ");
+        String newTitle = scanner.nextLine();
+        if (!newTitle.trim().isEmpty()) {
+            book.setTitle(newTitle);
+        }
+        System.out.print("Author [" + book.getAuthor() + "]: ");
+        String newAuthor = scanner.nextLine();
+        if (!newAuthor.trim().isEmpty()) {
+            book.setAuthor(newAuthor);
+        }
+        System.out.print("Genre [" + book.getGenre() + "]: ");
+        String newGenre = scanner.nextLine();
+        if (!newGenre.trim().isEmpty()) {
+            book.setGenre(newGenre);
+        }
+        System.out.print("Year [" + book.getYear() + "]: ");
+        String newYear = scanner.nextLine();
+        if (!newYear.trim().isEmpty()) {
+            book.setYear(newYear);
+        }
+        System.out.println("Book updated successfully!");
+    }
 
 }
